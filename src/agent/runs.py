@@ -67,6 +67,8 @@ def advance(run_id, deadline):
     model = Model()
 
     while row["status"] == "running":
+        if time.time() >= deadline - 5:
+            return "running"
         crash.current_run.set(run_id)
         t0 = time.monotonic()
         response, answer, _ = loop.step(
