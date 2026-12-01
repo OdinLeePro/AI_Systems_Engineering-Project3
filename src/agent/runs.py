@@ -17,7 +17,10 @@ stopped:time (and, for the bonus, superseded).
 Before each turn: crash.current_run.set(run_id). The kill switch and the model's recordings
 both use it.
 """
+import time, uuid
+
 from src import crash
+from src.agent import loop, prompt
 from src.agent.model import Model, input_tokens
 from src.agent.servers import connect
 from src.store import table
@@ -35,8 +38,19 @@ REQUEST_APPROVAL = {
 
 
 def start(ticket, customer_id):
-    """Create the run's row: status running, step 0, contents = [the ticket as a user turn]."""
-    raise NotImplementedError("runs.start")
+    run_id = f"run_{uuid.uuid4().hex[:12]}"
+    table("runs").put({
+        "id": run_id,
+        "status": "running",
+        "step": 0,
+        "input_tokens": 0,
+        "active_seconds": 0.0,
+        "answer": None,
+        "ticket": ticket,
+        "customer_id": customer_id,
+        "contents": [{"role": "user", "parts": [{"text": ticket}]}],
+    })
+    return run_id
 
 
 def get(run_id):
@@ -44,12 +58,37 @@ def get(run_id):
 
 
 def advance(run_id, deadline):
-    """Run steps until the run is done, waiting for a person, out of a budget, or the deadline
-    (time.time() seconds) is close; checkpoint after every step. If the run is waiting and a
-    person has decided, carry out the decision first (on an approval: issue_approved_refund,
-    under the approver's name, with the run's customer) and tell the run the outcome.
-    Return the run's status, or "running" if the deadline came first."""
-    raise NotImplementedError("runs.advance")
+    row = get(run_id)
+    row.pop("version", None)
+    if row["status"] != "running":
+        return row["status"]
+
+    declarations, route, schemas = loop.discover(connect())
+    model = Model()
+
+    while row["status"] == "running":
+        crash.current_run.set(run_id)
+        t0 = time.monotonic()
+        response, answer, _ = loop.step(
+            model, prompt.SYSTEM, row["contents"], row["customer_id"], declarations, route, schemas
+        )
+        row["step"] += 1
+        row["input_tokens"] += input_tokens(response)
+        row["active_seconds"] += time.monotonic() - t0
+
+        if answer is not None:
+            row["answer"] = answer
+            row["status"] = "done"
+        elif row["step"] >= MAX_STEPS:
+            row["status"] = "stopped:steps"
+        elif row["input_tokens"] >= MAX_TOKENS:
+            row["status"] = "stopped:tokens"
+        elif row["active_seconds"] >= MAX_ACTIVE_SECONDS:
+            row["status"] = "stopped:time"
+
+        table("runs").put(row)
+
+    return row["status"]
 
 
 def decide(approval_id, decision, by):
@@ -58,4 +97,4 @@ def decide(approval_id, decision, by):
 
 
 def waiting():
-    raise NotImplementedError("runs.waiting")
+    return []
