@@ -151,6 +151,8 @@ def decide(approval_id, decision, by):
     """Record "approved" or "declined" and who decided. A second decision changes nothing."""
     if decision not in ("approved", "declined"):
         return {"error": f"decision must be 'approved' or 'declined', got {decision!r}"}
+    if not isinstance(by, str) or not by.strip():
+        return {"error": "by must be a non-empty string"}
     approvals = table("approvals")
     row = approvals.get(approval_id)
     if not row:
@@ -159,10 +161,9 @@ def decide(approval_id, decision, by):
         return row
     updated = {k: v for k, v in row.items() if k != "version"}
     updated["decision"] = decision
-    updated["by"] = by
+    updated["by"] = by.strip()
     approvals.update_if(updated, row["version"])
     return approvals.get(approval_id)
-
 
 def waiting():
     return [a for a in table("approvals").scan() if a.get("decision") == "waiting"]
