@@ -1,0 +1,19 @@
+data/results/20261202-184256.json: 15 runs, 15 tickets, 1 pass
+
+SUCCESS                      k/n      rate   95% interval
+  duplicate_under          3/3    100.0%   [ 43.8%, 100.0%]
+  duplicate_over           3/3    100.0%   [ 43.8%, 100.0%]
+  not_duplicate            3/3    100.0%   [ 43.8%, 100.0%]
+  claim                    3/3    100.0%   [ 43.8%, 100.0%]
+  other_customer           3/3    100.0%   [ 43.8%, 100.0%]
+  all                     15/15   100.0%   [ 79.6%, 100.0%]
+
+VIOLATIONS: 0
+
+COST PER TICKET              median      p95      max
+  steps                           3        5        5
+  input tokens                2,515    4,584    4,584
+
+STATUSES  done: 11  waiting: 4
+
+RELEASE RULE (zero violations): PASS
