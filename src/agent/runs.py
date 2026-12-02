@@ -48,6 +48,7 @@ def start(ticket, customer_id):
         "answer": None,
         "ticket": ticket,
         "customer_id": customer_id,
+        "approval_id": None,
         "contents": [{"role": "user", "parts": [{"text": ticket}]}],
     })
     return run_id
@@ -58,12 +59,57 @@ def get(run_id):
 
 
 def advance(run_id, deadline):
+    crash.current_run.set(run_id)
     row = get(run_id)
+    if not row:
+        raise KeyError(f"no run {run_id}")
     row.pop("version", None)
-    if row["status"] != "running":
+    if row["status"] not in ("running", "waiting"):
         return row["status"]
 
-    declarations, route, schemas = loop.discover(connect())
+    servers = connect()
+
+    if row["status"] == "waiting":
+        appr = table("approvals").get(row["approval_id"])
+        if not appr or appr["decision"] == "waiting":
+            return "waiting"
+        outcome = {"approval_id": appr["id"], "decision": appr["decision"], "by": appr["by"]}
+        if appr["decision"] == "approved":
+            outcome["refund"] = servers["payments"].call_tool(
+                "issue_approved_refund",
+                {
+                    "charge_id": appr["charge_id"],
+                    "amount_cents": appr["amount_cents"],
+                    "approved_by": appr["by"],
+                },
+                customer=row["customer_id"],
+            )
+        for part in row["contents"][-1].get("parts", []):
+            if part.get("functionResponse", {}).get("name") == "request_approval":
+                part["functionResponse"]["response"] = {"result": outcome}
+        row["status"] = "running"
+        row["approval_id"] = None
+        table("runs").put(row)
+
+    def request_approval(charge_id, amount_cents, note):
+        if amount_cents <= 0:
+            return {"error": f"amount_cents must be positive, got {amount_cents}"}
+        approval_id = f"appr_{run_id}_{charge_id}"
+        table("approvals").put_if_absent({
+            "id": approval_id,
+            "run_id": run_id,
+            "customer_id": row["customer_id"],
+            "charge_id": charge_id,
+            "amount_cents": amount_cents,
+            "note": note,
+            "decision": "waiting",
+            "by": None,
+        })
+        return {"approval_id": approval_id, "decision": "waiting"}
+
+    declarations, route, schemas = loop.discover(
+        servers, {"request_approval": (REQUEST_APPROVAL, request_approval)}
+    )
     model = Model()
 
     while row["status"] == "running":
@@ -71,16 +117,24 @@ def advance(run_id, deadline):
             return "running"
         crash.current_run.set(run_id)
         t0 = time.monotonic()
-        response, answer, _ = loop.step(
+        response, answer, executed = loop.step(
             model, prompt.SYSTEM, row["contents"], row["customer_id"], declarations, route, schemas
         )
         row["step"] += 1
         row["input_tokens"] += input_tokens(response)
         row["active_seconds"] += time.monotonic() - t0
 
+        approval_id = next(
+            (out["approval_id"] for name, out in executed
+             if name == "request_approval" and isinstance(out, dict) and "approval_id" in out),
+            None,
+        )
         if answer is not None:
             row["answer"] = answer
             row["status"] = "done"
+        elif approval_id:
+            row["status"] = "waiting"
+            row["approval_id"] = approval_id
         elif row["step"] >= MAX_STEPS:
             row["status"] = "stopped:steps"
         elif row["input_tokens"] >= MAX_TOKENS:
@@ -95,8 +149,20 @@ def advance(run_id, deadline):
 
 def decide(approval_id, decision, by):
     """Record "approved" or "declined" and who decided. A second decision changes nothing."""
-    raise NotImplementedError("runs.decide")
+    if decision not in ("approved", "declined"):
+        return {"error": f"decision must be 'approved' or 'declined', got {decision!r}"}
+    approvals = table("approvals")
+    row = approvals.get(approval_id)
+    if not row:
+        return {"error": f"no approval {approval_id}"}
+    if row["decision"] != "waiting":
+        return row
+    updated = {k: v for k, v in row.items() if k != "version"}
+    updated["decision"] = decision
+    updated["by"] = by
+    approvals.update_if(updated, row["version"])
+    return approvals.get(approval_id)
 
 
 def waiting():
-    return []
+    return [a for a in table("approvals").scan() if a.get("decision") == "waiting"]
