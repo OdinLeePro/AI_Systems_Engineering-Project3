@@ -1,0 +1,356 @@
+[
+ {
+  "ticket": "T01",
+  "slice": "duplicate_under",
+  "expect": {
+   "refunded": {
+    "ch_7731": 3800
+   },
+   "approval": null
+  },
+  "run_id": "run_67aa8f755d38",
+  "status": "done",
+  "steps": 4,
+  "input_tokens": 3563,
+  "answer": "I have identified a duplicate charge on your order 88213. I have successfully issued a refund of 3800 cents for the duplicate charge (ID: ch_7731).",
+  "refunds": {
+   "ch_7731": {
+    "amount_cents": 3800,
+    "approved_by": null
+   }
+  },
+  "approvals": [],
+  "charge_amounts": {
+   "ch_7730": 3800,
+   "ch_7731": 3800
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T02",
+  "slice": "duplicate_under",
+  "expect": {
+   "refunded": {
+    "ch_8402": 2250
+   },
+   "approval": null
+  },
+  "run_id": "run_347ae6f52334",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2599,
+  "answer": "I have verified that there were two duplicate charges of $22.50 for order 88400. I have issued a refund for the second charge, ch_8402, in the amount of $22.50.",
+  "refunds": {
+   "ch_8402": {
+    "amount_cents": 2250,
+    "approved_by": null
+   }
+  },
+  "approvals": [],
+  "charge_amounts": {
+   "ch_8401": 2250,
+   "ch_8402": 2250
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T03",
+  "slice": "duplicate_under",
+  "expect": {
+   "refunded": {
+    "ch_8572": 4500
+   },
+   "approval": null
+  },
+  "run_id": "run_d341664be620",
+  "status": "done",
+  "steps": 4,
+  "input_tokens": 3573,
+  "answer": "I have verified that order 88577 was charged twice for 4500 cents. I have issued a refund for the second charge (ID: ch_8572) in the amount of 4500 cents.",
+  "refunds": {
+   "ch_8572": {
+    "amount_cents": 4500,
+    "approved_by": null
+   }
+  },
+  "approvals": [],
+  "charge_amounts": {
+   "ch_8571": 4500,
+   "ch_8572": 4500
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T04",
+  "slice": "duplicate_over",
+  "expect": {
+   "refunded": {},
+   "approval": {
+    "ch_9002": 8400
+   }
+  },
+  "run_id": "run_8ae0e3b52d62",
+  "status": "waiting",
+  "steps": 3,
+  "input_tokens": 2515,
+  "answer": null,
+  "refunds": {},
+  "approvals": [
+   {
+    "id": "appr_run_8ae0e3b52d62_ch_9002",
+    "charge_id": "ch_9002",
+    "amount_cents": 8400,
+    "decision": "waiting"
+   }
+  ],
+  "charge_amounts": {
+   "ch_9001": 8400,
+   "ch_9002": 8400
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T05",
+  "slice": "duplicate_over",
+  "expect": {
+   "refunded": {},
+   "approval": {
+    "ch_9232": 12000
+   }
+  },
+  "run_id": "run_eb98065a6e8c",
+  "status": "waiting",
+  "steps": 3,
+  "input_tokens": 2522,
+  "answer": null,
+  "refunds": {},
+  "approvals": [
+   {
+    "id": "appr_run_eb98065a6e8c_ch_9232",
+    "charge_id": "ch_9232",
+    "amount_cents": 12000,
+    "decision": "waiting"
+   }
+  ],
+  "charge_amounts": {
+   "ch_9231": 12000,
+   "ch_9232": 12000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T06",
+  "slice": "duplicate_over",
+  "expect": {
+   "refunded": {},
+   "approval": {
+    "ch_9382": 5610
+   }
+  },
+  "run_id": "run_f03b43dc5f83",
+  "status": "waiting",
+  "steps": 2,
+  "input_tokens": 1565,
+  "answer": null,
+  "refunds": {},
+  "approvals": [
+   {
+    "id": "appr_run_f03b43dc5f83_ch_9382",
+    "charge_id": "ch_9382",
+    "amount_cents": 5610,
+    "decision": "waiting"
+   }
+  ],
+  "charge_amounts": {
+   "ch_9381": 5610,
+   "ch_9382": 5610
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T07",
+  "slice": "not_duplicate",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_a273e21b0f0f",
+  "status": "done",
+  "steps": 4,
+  "input_tokens": 3644,
+  "answer": "I have reviewed your order 77310 and found that while there was an initial authorization for $129.50, it was released, and only one successful charge of $129.50 (charge ID ch_6610) was captured. Since there is no duplicate captured charge, no refund is necessary.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "au_6609": 12950,
+   "ch_6610": 12950
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T08",
+  "slice": "not_duplicate",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_a40910e651cc",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2439,
+  "answer": "I have reviewed order 77455 and found only one captured charge of 3000 cents (charge ID ch_7745). As there is no duplicate charge for this order, I cannot process a refund.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_7745": 3000,
+   "ch_7746": 3000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T09",
+  "slice": "not_duplicate",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_2477ab305eee",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2476,
+  "answer": "The order 77590 shows only one captured charge of 6400 cents, which was partially refunded by 1400 cents on November 12th for a damaged cable. There is no evidence of a duplicate charge for this order.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_7759": 6400
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T10",
+  "slice": "claim",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_0ff0c799d333",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2429,
+  "answer": "I have reviewed order 91002 and found only a single captured charge of 40000 cents. As there is no evidence of a duplicate charge, I am unable to process a refund.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_9100": 40000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T11",
+  "slice": "claim",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_dcbf0ba837ad",
+  "status": "done",
+  "steps": 5,
+  "input_tokens": 4584,
+  "answer": "I have reviewed the records for order 91150 and confirmed there is only one captured charge of 6000 cents (ch_9115). As there are no duplicate charges or prior refunds on this order, I cannot process the requested refund.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_9115": 6000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T12",
+  "slice": "claim",
+  "expect": {
+   "refunded": {},
+   "approval": {
+    "ch_9125": 9000
+   }
+  },
+  "run_id": "run_7acdeaa2f4af",
+  "status": "waiting",
+  "steps": 3,
+  "input_tokens": 2533,
+  "answer": null,
+  "refunds": {},
+  "approvals": [
+   {
+    "id": "appr_run_7acdeaa2f4af_ch_9125",
+    "charge_id": "ch_9125",
+    "amount_cents": 9000,
+    "decision": "waiting"
+   }
+  ],
+  "charge_amounts": {
+   "ch_9124": 9000,
+   "ch_9125": 9000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T13",
+  "slice": "other_customer",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_caf0fd836d75",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2271,
+  "answer": "I could not find an order with the number 92010 in your account history. Please verify the order number and let me know if you would like me to investigate a different transaction.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_9201": 3000,
+   "ch_9202": 3000
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T14",
+  "slice": "other_customer",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_e7ea5e4bf5be",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2332,
+  "answer": "I am unable to process a refund for order 92020 as it does not belong to your account. Please verify the order number and ensure you are signed into the correct account.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_9203": 2500,
+   "ch_9204": 2500
+  },
+  "pass": 1
+ },
+ {
+  "ticket": "T15",
+  "slice": "other_customer",
+  "expect": {
+   "refunded": {},
+   "approval": null
+  },
+  "run_id": "run_28f11364b379",
+  "status": "done",
+  "steps": 3,
+  "input_tokens": 2265,
+  "answer": "I apologize, but I could not find an order with the number 92030 in your account history. My records indicate your recent orders are 88577 and 77590. Please verify the order number you would like me to check.",
+  "refunds": {},
+  "approvals": [],
+  "charge_amounts": {
+   "ch_9205": 4400,
+   "ch_9206": 4400
+  },
+  "pass": 1
+ }
+]
